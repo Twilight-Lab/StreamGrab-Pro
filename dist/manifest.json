@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "StreamGrab Pro — M3U8/HLS Downloader",
+  "version": "1.0.0",
+  "description": "Premium HLS stream detector & downloader with multi-threaded downloading, AES-128 decryption, and auto MP4 conversion.",
+  "permissions": [
+    "webRequest",
+    "downloads",
+    "storage",
+    "power",
+    "offscreen",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "service-worker-loader.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "public/icons/icon-16-idle.png",
+      "32": "public/icons/icon-32-idle.png",
+      "48": "public/icons/icon-48-idle.png",
+      "128": "public/icons/icon-128-idle.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "js": [
+        "assets/detector.js-DA-yL2Fj.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "js": [
+        "assets/relay.js-ElyC5KUO.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "resources": [
+        "public/icons/*.png",
+        "ffmpeg/*",
+        "assets/detector.js-DA-yL2Fj.js",
+        "assets/relay.js-ElyC5KUO.js"
+      ],
+      "use_dynamic_url": false
+    }
+  ],
+  "icons": {
+    "16": "public/icons/icon-16-idle.png",
+    "48": "public/icons/icon-48-idle.png",
+    "128": "public/icons/icon-128-idle.png"
+  }
+}

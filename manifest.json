@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "StreamGrab Pro — M3U8/HLS Downloader",
+  "version": "1.0.0",
+  "description": "Premium HLS stream detector & downloader with multi-threaded downloading, AES-128 decryption, and auto MP4 conversion.",
+  "permissions": [
+    "webRequest",
+    "downloads",
+    "storage",
+    "power",
+    "offscreen",
+    "activeTab",
+    "tabs"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "public/icons/icon-16-idle.png",
+      "32": "public/icons/icon-32-idle.png",
+      "48": "public/icons/icon-48-idle.png",
+      "128": "public/icons/icon-128-idle.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/detector.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/relay.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["public/icons/*.png", "ffmpeg/*"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "icons": {
+    "16": "public/icons/icon-16-idle.png",
+    "48": "public/icons/icon-48-idle.png",
+    "128": "public/icons/icon-128-idle.png"
+  }
+}
