@@ -120,6 +120,12 @@ export default function Settings({ hook }) {
       <SettingGroup title="Preferences" icon="🎛">
         <div className="space-y-3">
           <ToggleRow
+            label="Show VOD Streams"
+            description="Display standalone single-quality streams"
+            active={settings.showVodStreams}
+            onChange={(v) => updateSetting('showVodStreams', v)}
+          />
+          <ToggleRow
             label="Keep system awake"
             description="Prevent sleep during downloads"
             active={settings.keepAwake}

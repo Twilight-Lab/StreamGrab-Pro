@@ -248,7 +248,14 @@ function StreamCard({ stream, index, activeTabId, onDownload, onRecord }) {
 
 function QualityRow({ quality, isDownloading, isLive, onDownload, onRecord }) {
   return (
-    <div className="flex items-center justify-between py-1.5 px-2 rounded-lg hover:bg-white/[0.02] transition-colors">
+    <div 
+      className={`flex items-center justify-between py-1.5 px-2 rounded-lg transition-colors ${
+        isDownloading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-surface-800/80'
+      }`}
+      onClick={() => {
+        if (!isDownloading) onDownload();
+      }}
+    >
       <div className="flex items-center gap-2">
         {/* Resolution indicator */}
         <div className="flex items-center justify-center w-12 h-5 rounded bg-surface-800 text-[10px] font-mono font-semibold text-gray-300">
@@ -269,18 +276,18 @@ function QualityRow({ quality, isDownloading, isLive, onDownload, onRecord }) {
         {isLive && (
           <button
             className="text-[10px] text-rose-400 hover:text-rose-300 px-1.5 py-0.5 rounded hover:bg-rose-500/10 transition-colors"
-            onClick={onRecord}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!isDownloading) onRecord();
+            }}
+            disabled={isDownloading}
           >
             REC
           </button>
         )}
-        <button
-          className="text-[10px] font-medium text-cyan-400 hover:text-cyan-300 px-2 py-0.5 rounded hover:bg-cyan-500/10 transition-colors"
-          onClick={onDownload}
-          disabled={isDownloading}
-        >
-          {isDownloading ? '...' : 'DL'}
-        </button>
+        <div className="text-[12px] text-cyan-400 px-2 py-0.5">
+          {isDownloading ? '⏳' : '⬇️'}
+        </div>
       </div>
     </div>
   );

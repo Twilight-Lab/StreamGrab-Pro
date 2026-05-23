@@ -80,6 +80,7 @@ export const DEFAULT_SETTINGS = {
   autoDownload: false,
   keepAwake: true,
   theme: 'dark',
+  showVodStreams: false,
 };
 
 // ─── Filename Template Variables ────────────────────────────────────────────────

@@ -1,1 +1,1 @@
-import './assets/service-worker.js-DNDaufxv.js';
+import './assets/service-worker.js-BqSvhXUO.js';
