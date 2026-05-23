@@ -21,13 +21,15 @@ export default function Dashboard({ streams, downloads, settings }) {
     );
   }
 
-  if (streamList.length === 0) {
+  const visibleStreams = streamList.filter(s => s.type === 'master');
+
+  if (visibleStreams.length === 0) {
     return <EmptyState />;
   }
 
   return (
     <div className="space-y-2.5 pt-3 animate-fade-in">
-      {streamList.map((stream, idx) => (
+      {visibleStreams.map((stream, idx) => (
         <StreamCard
           key={stream.url}
           stream={stream}
