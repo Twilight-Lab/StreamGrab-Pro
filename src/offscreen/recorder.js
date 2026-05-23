@@ -39,6 +39,7 @@ export async function handleRecordStart(message) {
     if (!isRecording) return;
     try {
       const response = await fetch(playlistUrl, { cache: 'no-cache' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const text = await response.text();
       if (!isM3U8(text)) return;
       const parsed = parseMediaPlaylist(text, playlistUrl);
@@ -75,6 +76,7 @@ export async function handleRecordStart(message) {
 async function downloadSingleSegment(downloadId, segment, index) {
   try {
     const response = await fetch(segment.url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.arrayBuffer();
     let finalData = data;
     if (segment.encryption && segment.encryption.method === 'AES-128') {

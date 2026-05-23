@@ -1,8 +1,8 @@
 import { MSG, DOWNLOAD_STATE, ICON_STATE, DEFAULT_SETTINGS } from '../lib/constants.js';
 import { cleanPageTitle } from '../lib/filename.js';
-import { detectedStreams, activeDownloads, state, broadcastState } from './state.js';
+import { detectedStreams, activeDownloads, activeChromeDownloads, state, broadcastState } from './state.js';
 import { updateIcon, updateBadge, updateIconForDownloads } from './icon.js';
-import { sendToOffscreen } from './offscreen-manager.js';
+import { ensureOffscreen, sendToOffscreen, closeOffscreen } from './offscreen-manager.js';
 import { startDownload, startRecording, handleDownloadComplete } from './downloads.js';
 import { isM3U8Url, handleDetectedM3U8 } from './network.js';
 
@@ -129,6 +129,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             updateIcon(message.tabId, hasStreams ? ICON_STATE.DETECTED : ICON_STATE.IDLE);
           }
           broadcastState();
+          checkAndCloseOffscreen();
           return { success: true };
         }
         case MSG.START_RECORDING: {
@@ -169,6 +170,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
         case MSG.DOWNLOAD_COMPLETE: {
           await handleDownloadComplete(message);
+          checkAndCloseOffscreen();
           return { success: true };
         }
         case MSG.DOWNLOAD_ERROR: {
@@ -179,6 +181,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }
           updateIconForDownloads();
           broadcastState();
+          checkAndCloseOffscreen();
           return { success: true };
         }
         case MSG.KEEP_ALIVE: {
@@ -201,6 +204,27 @@ chrome.runtime.onConnect.addListener((port) => {
   if (port.name === 'keepAlive') {
     keepAlivePort = port;
     port.onDisconnect.addListener(() => { keepAlivePort = null; });
+  }
+});
+
+// ─── Chrome Downloads Tracker ──────────────────────────────────────────────────
+export function checkAndCloseOffscreen() {
+  const hasActiveInternal = Array.from(activeDownloads.values()).some(
+    d => d.state === DOWNLOAD_STATE.DOWNLOADING || d.state === DOWNLOAD_STATE.RECORDING || d.state === DOWNLOAD_STATE.MUXING
+  );
+  if (!hasActiveInternal && activeChromeDownloads.size === 0) {
+    console.log('[StreamGrab SW] All downloads complete. Closing offscreen document.');
+    closeOffscreen();
+    chrome.power.releaseKeepAwake();
+  }
+}
+
+chrome.downloads.onChanged.addListener((delta) => {
+  if (activeChromeDownloads.has(delta.id)) {
+    if (delta.state && (delta.state.current === 'complete' || delta.state.current === 'interrupted')) {
+      activeChromeDownloads.delete(delta.id);
+      checkAndCloseOffscreen();
+    }
   }
 });
 

@@ -6,6 +6,9 @@ export const detectedStreams = new Map();
 // Active downloads: Map<downloadId, downloadInfo>
 export const activeDownloads = new Map();
 
+// Active chrome downloads: Set<chromeDownloadId>
+export const activeChromeDownloads = new Set();
+
 // Settings cache
 export const state = {
   settings: { ...DEFAULT_SETTINGS }

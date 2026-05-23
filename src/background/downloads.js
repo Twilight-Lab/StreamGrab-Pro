@@ -1,7 +1,7 @@
 import { DOWNLOAD_STATE } from '../lib/constants.js';
 import { isMasterPlaylist, parseMasterPlaylist, parseMediaPlaylist } from '../lib/parser.js';
 import { generateFilename, buildDownloadPath } from '../lib/filename.js';
-import { activeDownloads, state, broadcastState } from './state.js';
+import { activeDownloads, activeChromeDownloads, state, broadcastState } from './state.js';
 import { updateIcon, updateIconForDownloads } from './icon.js';
 import { ensureOffscreen, sendToOffscreen } from './offscreen-manager.js';
 
@@ -14,6 +14,7 @@ export async function startDownload(message) {
 
   try {
     const response = await fetch(playlistUrl);
+    if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
     playlistText = await response.text();
   } catch (error) {
     return { error: `Failed to fetch playlist: ${error.message}` };
@@ -29,8 +30,13 @@ export async function startDownload(message) {
     if (master.variants.length > 0) {
       const variant = master.variants.find(v => v.url === message.qualityUrl) || master.variants[0];
       mediaPlaylistUrl = variant.url;
-      const response = await fetch(mediaPlaylistUrl);
-      mediaPlaylistText = await response.text();
+      try {
+        const response = await fetch(mediaPlaylistUrl);
+        if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        mediaPlaylistText = await response.text();
+      } catch (error) {
+        return { error: `Failed to fetch variant playlist: ${error.message}` };
+      }
 
       // Use audio URL from the variant if not already provided in the message
       if (!message.audioUrl && variant.audioUrl) {
@@ -44,12 +50,13 @@ export async function startDownload(message) {
     try {
       console.log(`[StreamGrab SW] Fetching audio playlist: ${message.audioUrl}`);
       const audioRes = await fetch(message.audioUrl);
+      if (!audioRes.ok) throw new Error(`HTTP ${audioRes.status}: ${audioRes.statusText}`);
       const audioText = await audioRes.text();
       const audioParsed = parseMediaPlaylist(audioText, message.audioUrl);
       audioSegments = audioParsed.segments;
       console.log(`[StreamGrab SW] Audio playlist parsed: ${audioSegments.length} segments`);
     } catch (e) {
-      console.warn('[StreamGrab SW] Failed to fetch audio playlist:', e);
+      console.warn('[StreamGrab SW] Failed to fetch audio playlist, proceeding without audio:', e);
     }
   }
 
@@ -179,6 +186,7 @@ export async function handleDownloadComplete(message) {
         conflictAction: 'uniquify',
       });
       dl.chromeDownloadId = chromeDownloadId;
+      activeChromeDownloads.add(chromeDownloadId);
       broadcastState();
       console.log(`[StreamGrab SW] File saved: ${downloadPath}`);
     } catch (error) {
@@ -189,9 +197,5 @@ export async function handleDownloadComplete(message) {
     }
   }
 
-  const hasActive = Array.from(activeDownloads.values()).some(
-    d => d.state === DOWNLOAD_STATE.DOWNLOADING || d.state === DOWNLOAD_STATE.RECORDING
-  );
-  if (!hasActive) chrome.power.releaseKeepAwake();
   updateIconForDownloads();
 }
