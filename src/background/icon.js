@@ -1,23 +1,34 @@
 import { ICON_STATE } from '../lib/constants.js';
 import { detectedStreams, activeDownloads } from './state.js';
 
-export function updateIcon(tabId, state) {
-  const iconBase = {
+/**
+ * Maps an ICON_STATE enum value to the icon filename suffix.
+ */
+function iconSuffix(state) {
+  return {
     [ICON_STATE.IDLE]: 'idle',
     [ICON_STATE.DETECTED]: 'detected',
     [ICON_STATE.DOWNLOADING]: 'downloading',
     [ICON_STATE.ERROR]: 'error',
   }[state] || 'idle';
+}
+
+function iconPaths(suffix) {
+  return {
+    16: `public/icons/icon-16-${suffix}.png`,
+    32: `public/icons/icon-32-${suffix}.png`,
+    48: `public/icons/icon-48-${suffix}.png`,
+    128: `public/icons/icon-128-${suffix}.png`,
+  };
+}
+
+export function updateIcon(tabId, state) {
+  const suffix = iconSuffix(state);
 
   try {
     const promise = chrome.action.setIcon({
       tabId,
-      path: {
-        16: `public/icons/icon-16-${iconBase}.png`,
-        32: `public/icons/icon-32-${iconBase}.png`,
-        48: `public/icons/icon-48-${iconBase}.png`,
-        128: `public/icons/icon-128-${iconBase}.png`,
-      },
+      path: iconPaths(suffix),
     });
     
     if (promise && promise.catch) {
@@ -69,12 +80,7 @@ export function updateIconForDownloads() {
 
   try {
     const promise = chrome.action.setIcon({
-      path: {
-        16: `public/icons/icon-16-${state === ICON_STATE.DOWNLOADING ? 'downloading' : state === ICON_STATE.ERROR ? 'error' : 'idle'}.png`,
-        32: `public/icons/icon-32-${state === ICON_STATE.DOWNLOADING ? 'downloading' : state === ICON_STATE.ERROR ? 'error' : 'idle'}.png`,
-        48: `public/icons/icon-48-${state === ICON_STATE.DOWNLOADING ? 'downloading' : state === ICON_STATE.ERROR ? 'error' : 'idle'}.png`,
-        128: `public/icons/icon-128-${state === ICON_STATE.DOWNLOADING ? 'downloading' : state === ICON_STATE.ERROR ? 'error' : 'idle'}.png`,
-      },
+      path: iconPaths(iconSuffix(state)),
     });
     if (promise && promise.catch) promise.catch(() => {});
   } catch (e) {

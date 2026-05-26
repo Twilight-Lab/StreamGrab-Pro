@@ -34,7 +34,7 @@
   "content_scripts": [
     {
       "js": [
-        "assets/detector.js-DA-yL2Fj.js"
+        "assets/detector.js-CgaNV1A_.js"
       ],
       "matches": [
         "<all_urls>"
@@ -60,7 +60,7 @@
       "resources": [
         "public/icons/*.png",
         "ffmpeg/*",
-        "assets/detector.js-DA-yL2Fj.js",
+        "assets/detector.js-CgaNV1A_.js",
         "assets/relay.js-ElyC5KUO.js"
       ],
       "use_dynamic_url": false

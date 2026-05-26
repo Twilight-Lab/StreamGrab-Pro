@@ -19,7 +19,7 @@ export default function Header({ streamCount }) {
           {/* Logo icon — using the actual extension icon */}
           <div className="relative flex items-center justify-center">
             <img 
-              src="/icons/icon-48-idle.png" 
+              src="/public/icons/icon-48-idle.png" 
               alt="StreamGrab Pro" 
               className="w-9 h-9 drop-shadow-lg"
             />
