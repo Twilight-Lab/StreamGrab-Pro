@@ -116,14 +116,14 @@ async function muxRecording(downloadId, segmentCount) {
     }
 
     console.log(`[StreamGrab OFF] Muxing ${segmentCount} recorded segments...`);
-    const mp4Blob = await transmuxStreaming(
+    const { blob: mp4Blob, extension } = await transmuxStreaming(
       (index) => getSegment(downloadId, index),
       segmentCount,
       (current, total) => console.log(`[StreamGrab OFF] Muxing recording: ${current}/${total}`)
     );
 
     const blobUrl = URL.createObjectURL(mp4Blob);
-    chrome.runtime.sendMessage({ type: MSG.DOWNLOAD_COMPLETE, downloadId, blobUrl, size: mp4Blob.size });
+    chrome.runtime.sendMessage({ type: MSG.DOWNLOAD_COMPLETE, downloadId, blobUrl, size: mp4Blob.size, extension });
     await deleteDownloadSegments(downloadId, segmentCount);
     downloadControllers.delete(downloadId);
   } catch (error) {

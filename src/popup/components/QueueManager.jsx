@@ -28,6 +28,7 @@ export default function QueueManager({ downloads }) {
          d.state === DOWNLOAD_STATE.RECORDING
   );
   const paused = downloadList.filter(d => d.state === DOWNLOAD_STATE.PAUSED);
+  const queued = downloadList.filter(d => d.state === DOWNLOAD_STATE.QUEUED);
   const completed = downloadList.filter(
     d => d.state === DOWNLOAD_STATE.COMPLETE || d.state === DOWNLOAD_STATE.ERROR
   );
@@ -58,6 +59,22 @@ export default function QueueManager({ downloads }) {
       {active.length > 0 && (
         <Section title="Active" count={active.length} color="cyan">
           {active.map(dl => (
+            <DownloadCard
+              key={dl.id}
+              download={dl}
+              onPause={pauseDownload}
+              onResume={resumeDownload}
+              onCancel={cancelDownload}
+              onOpenFile={openFile}
+            />
+          ))}
+        </Section>
+      )}
+
+      {/* Queued downloads */}
+      {queued.length > 0 && (
+        <Section title="Queued" count={queued.length} color="violet">
+          {queued.map(dl => (
             <DownloadCard
               key={dl.id}
               download={dl}
@@ -125,6 +142,7 @@ function Section({ title, count, color, action, children }) {
     amber: 'bg-amber-400',
     emerald: 'bg-emerald-400',
     rose: 'bg-rose-400',
+    violet: 'bg-violet-400',
   };
 
   return (
