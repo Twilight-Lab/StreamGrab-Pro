@@ -7,7 +7,7 @@ import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile } from '@ffmpeg/util';
 
 export async function handleProcess(message) {
-  const { downloadId, segments, audioSegments, concurrency, maxRetries, action } = message;
+  const { downloadId, segments, audioSegments, concurrency, action } = message;
 
   if (action === 'resume') {
     const controller = downloadControllers.get(downloadId);
@@ -22,7 +22,6 @@ export async function handleProcess(message) {
     downloadId,
     segments: allSegments,
     concurrency,
-    maxRetries: maxRetries || 0,
     onSegmentComplete: (index, state, bytes) => {
       chrome.runtime.sendMessage({ type: MSG.SEGMENT_STATUS, downloadId, index, state, bytes });
     },

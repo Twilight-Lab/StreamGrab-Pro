@@ -9,20 +9,11 @@
  * a standalone recording widget if needed.
  */
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 export default function LiveRecorder({ download, onStop }) {
   const [elapsed, setElapsed] = useState(0);
   const startTimeRef = useRef(download?.startedAt || Date.now());
-
-  // Stable random bar styles — computed once on mount
-  const barStyles = useMemo(() =>
-    Array.from({ length: 12 }, (_, i) => ({
-      height: `${8 + Math.random() * 16}px`,
-      animation: `scan ${0.5 + Math.random() * 0.5}s ease-in-out infinite alternate`,
-      animationDelay: `${i * 0.05}s`,
-    })),
-  []);
 
   // Update elapsed time every second
   useEffect(() => {
@@ -86,11 +77,15 @@ export default function LiveRecorder({ download, onStop }) {
 
       {/* Visual activity indicator */}
       <div className="flex items-center justify-center gap-1 mb-4">
-        {barStyles.map((style, i) => (
+        {[...Array(12)].map((_, i) => (
           <div
             key={i}
             className="w-1 rounded-full bg-gradient-to-t from-rose-500/60 to-rose-400"
-            style={style}
+            style={{
+              height: `${8 + Math.random() * 16}px`,
+              animation: `scan ${0.5 + Math.random() * 0.5}s ease-in-out infinite alternate`,
+              animationDelay: `${i * 0.05}s`,
+            }}
           />
         ))}
       </div>

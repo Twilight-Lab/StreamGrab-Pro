@@ -3,8 +3,8 @@ import { cleanPageTitle } from '../lib/filename.js';
 import { detectedStreams, activeDownloads, activeChromeDownloads, state, broadcastState } from './state.js';
 import { updateIcon, updateBadge, updateIconForDownloads } from './icon.js';
 import { ensureOffscreen, sendToOffscreen, closeOffscreen } from './offscreen-manager.js';
-import { startDownload, startRecording, handleDownloadComplete, processQueue } from './downloads.js';
-import { isM3U8Url, handleDetectedM3U8, clearTabUrlCache } from './network.js';
+import { startDownload, startRecording, handleDownloadComplete } from './downloads.js';
+import { isM3U8Url, handleDetectedM3U8 } from './network.js';
 
 let keepAlivePort = null;
 
@@ -35,14 +35,12 @@ chrome.webRequest.onHeadersReceived.addListener(
 // ─── Tab Cleanup ──────────────────────────────────────────────────────────────
 chrome.tabs.onRemoved.addListener((tabId) => {
   detectedStreams.delete(tabId);
-  clearTabUrlCache(tabId);
   broadcastState();
 });
 
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === 'loading' && changeInfo.url) {
     detectedStreams.delete(tabId);
-    clearTabUrlCache(tabId);
     updateIcon(tabId, ICON_STATE.IDLE);
     updateBadge(tabId);
     broadcastState();
@@ -132,7 +130,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }
           broadcastState();
           checkAndCloseOffscreen();
-          await processQueue();
           return { success: true };
         }
         case MSG.START_RECORDING: {
@@ -185,7 +182,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           updateIconForDownloads();
           broadcastState();
           checkAndCloseOffscreen();
-          await processQueue();
           return { success: true };
         }
         case MSG.KEEP_ALIVE: {
@@ -219,9 +215,7 @@ export function checkAndCloseOffscreen() {
   if (!hasActiveInternal && activeChromeDownloads.size === 0) {
     console.log('[StreamGrab SW] All downloads complete. Closing offscreen document.');
     closeOffscreen();
-    if (state.settings.keepAwake) {
-      chrome.power.releaseKeepAwake();
-    }
+    chrome.power.releaseKeepAwake();
   }
 }
 

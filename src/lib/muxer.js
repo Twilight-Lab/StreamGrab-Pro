@@ -31,8 +31,7 @@ export async function transmuxSegments(segments, onProgress) {
 
       let initSegment = null;
       const dataSegments = [];
-      let doneCount = 0;   // Segments completed by transmuxer 'done' event
-      let skippedCount = 0; // Empty segments skipped without transmuxing
+      let processedCount = 0;
 
       // Collect output from the transmuxer
       transmuxer.on('data', (segment) => {
@@ -46,16 +45,15 @@ export async function transmuxSegments(segments, onProgress) {
       });
 
       transmuxer.on('done', () => {
-        doneCount++;
-        const totalProcessed = doneCount + skippedCount;
+        processedCount++;
 
         // Report progress
         if (onProgress) {
-          onProgress(totalProcessed, segments.length);
+          onProgress(processedCount, segments.length);
         }
 
         // If all segments have been processed, assemble the final blob
-        if (totalProcessed >= segments.length) {
+        if (processedCount >= segments.length) {
           if (!initSegment) {
             reject(new Error('Transmuxing failed: no output generated. The segments may be corrupted or in an unsupported format.'));
             return;
@@ -102,8 +100,8 @@ export async function transmuxSegments(segments, onProgress) {
 
         if (segmentData.byteLength === 0) {
           console.warn(`[StreamGrab Muxer] Skipping empty segment ${i}`);
-          skippedCount++;
-          if (onProgress) onProgress(doneCount + skippedCount, segments.length);
+          processedCount++;
+          if (onProgress) onProgress(processedCount, segments.length);
           continue;
         }
 

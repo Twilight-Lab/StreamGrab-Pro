@@ -40,7 +40,7 @@
     if (!url || typeof url !== 'string') return false;
     try {
       const pathname = new URL(url, location.href).pathname.toLowerCase();
-      return pathname.endsWith('.m3u8');
+      return pathname.endsWith('.m3u8') || pathname.includes('.m3u8?') || pathname.includes('.m3u8#');
     } catch {
       return url.toLowerCase().includes('.m3u8');
     }

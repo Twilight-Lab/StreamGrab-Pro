@@ -243,20 +243,6 @@ export async function getTotalCacheSize() {
           totalSize += cursor.value.byteLength;
         }
         cursor.continue();
-      } else {
-        // Segments done — now iterate blobs store
-        const blobStore = tx.objectStore(STORE_BLOBS);
-        const blobCursor = blobStore.openCursor();
-
-        blobCursor.onsuccess = (event) => {
-          const cursor = event.target.result;
-          if (cursor) {
-            if (cursor.value) {
-              totalSize += cursor.value.size || cursor.value.byteLength || 0;
-            }
-            cursor.continue();
-          }
-        };
       }
     };
 

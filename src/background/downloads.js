@@ -1,24 +1,9 @@
-import { DOWNLOAD_STATE, ICON_STATE } from '../lib/constants.js';
+import { DOWNLOAD_STATE } from '../lib/constants.js';
 import { isMasterPlaylist, parseMasterPlaylist, parseMediaPlaylist } from '../lib/parser.js';
 import { generateFilename, buildDownloadPath } from '../lib/filename.js';
 import { activeDownloads, activeChromeDownloads, state, broadcastState } from './state.js';
 import { updateIcon, updateIconForDownloads } from './icon.js';
 import { ensureOffscreen, sendToOffscreen } from './offscreen-manager.js';
-
-/**
- * Returns the number of downloads currently in an active state.
- */
-function getActiveDownloadCount() {
-  let count = 0;
-  for (const dl of activeDownloads.values()) {
-    if (dl.state === DOWNLOAD_STATE.DOWNLOADING ||
-      dl.state === DOWNLOAD_STATE.RECORDING ||
-      dl.state === DOWNLOAD_STATE.MUXING) {
-      count++;
-    }
-  }
-  return count;
-}
 
 export async function startDownload(message) {
   const downloadId = `dl_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
@@ -86,10 +71,6 @@ export async function startDownload(message) {
     bitrate: message.bitrate || '',
   });
 
-  // Check if we have an available slot
-  const maxActive = state.settings.maxActiveDownloads || 1;
-  const shouldQueue = getActiveDownloadCount() >= maxActive;
-
   const downloadInfo = {
     id: downloadId,
     filename,
@@ -99,7 +80,7 @@ export async function startDownload(message) {
     quality: message.quality || '',
     pageTitle: message.pageTitle || 'Untitled',
     domain: message.domain || 'unknown',
-    state: shouldQueue ? DOWNLOAD_STATE.QUEUED : DOWNLOAD_STATE.DOWNLOADING,
+    state: DOWNLOAD_STATE.DOWNLOADING,
     progress: 0,
     speed: 0,
     eta: 0,
@@ -107,46 +88,14 @@ export async function startDownload(message) {
     totalSegments: totalSegments,
     segmentStates: [],
     isLive: parsed.isLive,
-    startedAt: shouldQueue ? null : Date.now(),
+    startedAt: Date.now(),
     tabId: message.tabId,
     error: null,
     chromeDownloadId: null,
-    // Store launch params so we can start this download later from the queue
-    _queuedParams: {
-      segments: parsed.segments,
-      audioSegments,
-      mediaPlaylistUrl,
-      isLive: parsed.isLive,
-      targetDuration: parsed.targetDuration,
-    },
   };
 
   activeDownloads.set(downloadId, downloadInfo);
-
-  if (shouldQueue) {
-    console.log(`[StreamGrab SW] Download queued: ${downloadId} — ${filename} (${getActiveDownloadCount()}/${maxActive} active)`);
-    broadcastState();
-    return { success: true, downloadId, queued: true };
-  }
-
-  // Launch immediately
-  await launchDownload(downloadInfo);
-  console.log(`[StreamGrab SW] Download started: ${downloadId} — ${filename}`);
-  return { success: true, downloadId };
-}
-
-/**
- * Actually sends a download to the offscreen document for processing.
- */
-async function launchDownload(downloadInfo) {
-  const params = downloadInfo._queuedParams;
-  if (!params) return;
-
-  downloadInfo.state = DOWNLOAD_STATE.DOWNLOADING;
-  downloadInfo.startedAt = downloadInfo.startedAt || Date.now();
-  delete downloadInfo._queuedParams; // No longer needed
-
-  updateIcon(downloadInfo.tabId, ICON_STATE.DOWNLOADING);
+  updateIcon(message.tabId, 'downloading');
   broadcastState();
 
   if (state.settings.keepAwake) chrome.power.requestKeepAwake('display');
@@ -154,15 +103,17 @@ async function launchDownload(downloadInfo) {
   await ensureOffscreen();
   await sendToOffscreen({
     type: 'OFFSCREEN_PROCESS',
-    downloadId: downloadInfo.id,
-    segments: params.segments,
-    audioSegments: params.audioSegments,
+    downloadId,
+    segments: parsed.segments,
+    audioSegments: audioSegments,
     concurrency: state.settings.concurrentThreads,
-    maxRetries: state.settings.maxRetries,
-    mediaPlaylistUrl: params.mediaPlaylistUrl,
-    isLive: params.isLive,
-    targetDuration: params.targetDuration,
+    mediaPlaylistUrl,
+    isLive: parsed.isLive,
+    targetDuration: parsed.targetDuration,
   });
+
+  console.log(`[StreamGrab SW] Download started: ${downloadId} — ${filename}`);
+  return { success: true, downloadId };
 }
 
 export async function startRecording(message) {
@@ -206,7 +157,7 @@ export async function startRecording(message) {
   });
 
   if (state.settings.keepAwake) chrome.power.requestKeepAwake('display');
-  updateIcon(message.tabId, ICON_STATE.DOWNLOADING);
+  updateIcon(message.tabId, 'downloading');
 
   return { success: true, downloadId };
 }
@@ -247,38 +198,4 @@ export async function handleDownloadComplete(message) {
   }
 
   updateIconForDownloads();
-
-  // Start next queued download if a slot is now free
-  await processQueue();
-}
-
-/**
- * Checks the queue and starts the next queued download(s) if active slots are available.
- * Should be called whenever a download completes, errors, or is cancelled.
- */
-export async function processQueue() {
-  const maxActive = state.settings.maxActiveDownloads || 1;
-
-  while (getActiveDownloadCount() < maxActive) {
-    // Find the oldest queued download (Map preserves insertion order)
-    let nextQueued = null;
-    for (const dl of activeDownloads.values()) {
-      if (dl.state === DOWNLOAD_STATE.QUEUED && dl._queuedParams) {
-        nextQueued = dl;
-        break;
-      }
-    }
-
-    if (!nextQueued) break; // No more queued downloads
-
-    console.log(`[StreamGrab SW] Promoting queued download: ${nextQueued.id} — ${nextQueued.filename}`);
-    try {
-      await launchDownload(nextQueued);
-    } catch (error) {
-      console.error(`[StreamGrab SW] Failed to launch queued download ${nextQueued.id}:`, error);
-      nextQueued.state = DOWNLOAD_STATE.ERROR;
-      nextQueued.error = `Failed to start: ${error.message}`;
-      broadcastState();
-    }
-  }
 }

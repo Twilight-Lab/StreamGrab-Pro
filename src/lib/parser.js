@@ -284,8 +284,7 @@ export function parseMediaPlaylist(text, baseUrl) {
 function parseAttributes(attrString) {
   const attrs = {};
   // Regex to match KEY=VALUE pairs, handling quoted values
-  // Unquoted values can contain query params in real-world playlists
-  const regex = /([A-Z0-9-]+)=(?:"([^"]*)"|([^\s,]+))/g;
+  const regex = /([A-Z0-9-]+)=(?:"([^"]*)"|([\w.\/:-]+))/g;
   let match;
 
   while ((match = regex.exec(attrString)) !== null) {
@@ -302,7 +301,7 @@ function parseAttributes(attrString) {
  * The sequence number is placed in the last 4 bytes of a 16-byte buffer.
  * 
  * @param {number} seqNum - Media sequence number
- * @returns {Uint8Array} 16-byte IV buffer
+ * @returns {string} Hex string representation of the IV
  */
 function sequenceNumberToIV(seqNum) {
   // Create a 16-byte (128-bit) buffer initialized to zeros

@@ -76,11 +76,10 @@ export const DEFAULT_SETTINGS = {
   downloadSubfolder: 'StreamGrab',
   filenameTemplate: '[page_title]_[resolution]_[date]',
   concurrentThreads: 6,
-  maxActiveDownloads: 1, // max downloads running simultaneously (others queue)
-  maxRetries: 3, // max retries per segment (0 = unlimited)
-  autoDownload: false, // TODO: implement auto-download on stream detection in network.js
+  maxRetries: 0, // 0 = unlimited
+  autoDownload: false,
   keepAwake: true,
-  theme: 'dark', // TODO: implement light/dark theme switching in popup
+  theme: 'dark',
   showVodStreams: false,
 };
 
@@ -105,8 +104,6 @@ export const STORE_BLOBS = 'blobs';
 export const EXTENSION_NAME = 'StreamGrab Pro';
 export const MAX_CONCURRENT_THREADS = 10;
 export const MIN_CONCURRENT_THREADS = 1;
-export const MAX_ACTIVE_DOWNLOADS = 5;
-export const MIN_ACTIVE_DOWNLOADS = 1;
 export const KEEP_ALIVE_INTERVAL_MS = 20000; // 20 seconds
 export const SPEED_WINDOW_SIZE = 10; // Rolling average window for speed calculation
 export const LIVE_POLL_MULTIPLIER = 0.5; // Poll at 50% of target duration for live streams

@@ -28,7 +28,6 @@ export function createDownloadPool(options) {
     downloadId,
     segments,
     concurrency = 6,
-    maxRetries = 0, // 0 = unlimited
     onSegmentComplete,
     onProgress,
     onComplete,
@@ -214,18 +213,6 @@ export function createDownloadPool(options) {
 
         if (onSegmentComplete) {
           onSegmentComplete(index, SEGMENT_STATE.ERROR, 0);
-        }
-
-        // Check retry limit (0 = unlimited)
-        if (maxRetries > 0 && retryCount >= maxRetries) {
-          console.error(
-            `[StreamGrab DL] Segment ${index} permanently failed after ${retryCount} attempts: ${error.message}`
-          );
-          segmentStates[index] = SEGMENT_STATE.ERROR;
-          if (onError) {
-            onError(new Error(`Segment ${index} failed after ${retryCount} retries: ${error.message}`));
-          }
-          return;
         }
 
         // Exponential backoff

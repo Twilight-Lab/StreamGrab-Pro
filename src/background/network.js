@@ -7,35 +7,14 @@ import { ICON_STATE } from '../lib/constants.js';
 export function isM3U8Url(url) {
   try {
     const pathname = new URL(url).pathname.toLowerCase();
-    return pathname.endsWith('.m3u8');
+    return pathname.endsWith('.m3u8') || pathname.includes('.m3u8?');
   } catch {
     return url.toLowerCase().includes('.m3u8');
   }
 }
 
-// Per-tab caches to prevent re-detecting audio/variant URIs as standalone streams
-// Map<tabId, Set<url>>
-const knownAudioUris = new Map();
-const knownVariantUris = new Map();
-
-/**
- * Clears URL caches for a tab. Call when a tab is removed or navigates.
- * @param {number} tabId
- */
-export function clearTabUrlCache(tabId) {
-  knownAudioUris.delete(tabId);
-  knownVariantUris.delete(tabId);
-}
-
-function getTabAudioUris(tabId) {
-  if (!knownAudioUris.has(tabId)) knownAudioUris.set(tabId, new Set());
-  return knownAudioUris.get(tabId);
-}
-
-function getTabVariantUris(tabId) {
-  if (!knownVariantUris.has(tabId)) knownVariantUris.set(tabId, new Set());
-  return knownVariantUris.get(tabId);
-}
+const knownAudioUris = new Set();
+const knownVariantUris = new Set();
 
 export async function handleDetectedM3U8(tabId, url) {
   if (!detectedStreams.has(tabId)) {
@@ -46,9 +25,7 @@ export async function handleDetectedM3U8(tabId, url) {
   if (tabStreams.has(url)) return;
 
   // Do not add known audio or video variant URIs as independent VOD streams
-  const audioUris = getTabAudioUris(tabId);
-  const variantUris = getTabVariantUris(tabId);
-  if (audioUris.has(url) || variantUris.has(url)) return;
+  if (knownAudioUris.has(url) || knownVariantUris.has(url)) return;
 
   console.log(`[StreamGrab SW] M3U8 detected on tab ${tabId}: ${url}`);
 
@@ -72,7 +49,7 @@ export async function handleDetectedM3U8(tabId, url) {
       if (master.audioTracks) {
         for (const group of Object.values(master.audioTracks)) {
           for (const track of group) {
-            audioUris.add(track.uri);
+            knownAudioUris.add(track.uri);
             if (tabStreams.has(track.uri)) {
               tabStreams.delete(track.uri);
             }
@@ -82,7 +59,7 @@ export async function handleDetectedM3U8(tabId, url) {
 
       // Add all variant video URIs to the ignore list
       for (const variant of master.variants) {
-        variantUris.add(variant.url);
+        knownVariantUris.add(variant.url);
         if (tabStreams.has(variant.url)) {
           tabStreams.delete(variant.url);
         }

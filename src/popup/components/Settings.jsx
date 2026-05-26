@@ -10,7 +10,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { FILENAME_VARS, MAX_CONCURRENT_THREADS, MIN_CONCURRENT_THREADS, MAX_ACTIVE_DOWNLOADS, MIN_ACTIVE_DOWNLOADS } from '../../lib/constants.js';
+import { FILENAME_VARS, MAX_CONCURRENT_THREADS, MIN_CONCURRENT_THREADS } from '../../lib/constants.js';
 
 export default function Settings({ hook }) {
   const { settings, updateSetting, clearCache, saved } = hook;
@@ -96,28 +96,8 @@ export default function Settings({ hook }) {
         </div>
       </SettingGroup>
 
-      {/* ─── Max Active Downloads ──────────────────────────────────────────── */}
-      <SettingGroup title="Max Active Downloads" icon="📊">
-        <div className="flex items-center gap-3">
-          <input
-            type="range"
-            className="slider-track flex-1"
-            min={MIN_ACTIVE_DOWNLOADS}
-            max={MAX_ACTIVE_DOWNLOADS}
-            value={settings.maxActiveDownloads}
-            onChange={(e) => updateSetting('maxActiveDownloads', parseInt(e.target.value))}
-          />
-          <span className="w-6 text-center text-sm font-bold text-cyan-300">
-            {settings.maxActiveDownloads}
-          </span>
-        </div>
-        <p className="text-[10px] text-gray-600 mt-1">
-          Downloads beyond this limit will be queued and started automatically
-        </p>
-      </SettingGroup>
-
       {/* ─── Concurrent Threads ────────────────────────────────────────────── */}
-      <SettingGroup title="Threads Per Download" icon="⚡">
+      <SettingGroup title="Concurrent Downloads" icon="⚡">
         <div className="flex items-center gap-3">
           <input
             type="range"
@@ -132,7 +112,7 @@ export default function Settings({ hook }) {
           </span>
         </div>
         <p className="text-[10px] text-gray-600 mt-1">
-          Segments fetched in parallel per download — more = faster, but may trigger rate limiting
+          More threads = faster downloads, but may trigger rate limiting
         </p>
       </SettingGroup>
 
