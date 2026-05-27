@@ -6,7 +6,7 @@
  * Includes an animated empty state when no streams are found.
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 export default function Dashboard({ streams, downloads, settings }) {
   const { streams: streamList, loading, activeTabId } = streams;
@@ -65,6 +65,13 @@ function EmptyState() {
 function StreamCard({ stream, index, activeTabId, onDownload, onRecord }) {
   const [expanded, setExpanded] = useState(false);
   const [downloading, setDownloading] = useState(null);
+  const [customTitle, setCustomTitle] = useState(stream.pageTitle || 'Untitled Stream');
+
+  useEffect(() => {
+    if (stream.pageTitle && stream.pageTitle !== 'Untitled Stream' && stream.pageTitle !== 'Untitled') {
+      setCustomTitle((prev) => (prev === 'Untitled Stream' || prev === 'Untitled') ? stream.pageTitle : prev);
+    }
+  }, [stream.pageTitle]);
 
   const handleDownload = async (quality) => {
     setDownloading(quality.name);
@@ -79,7 +86,7 @@ function StreamCard({ stream, index, activeTabId, onDownload, onRecord }) {
       bitrate: quality.bandwidth
         ? `${Math.round(quality.bandwidth / 1000)}kbps`
         : '',
-      pageTitle: stream.pageTitle,
+      pageTitle: customTitle,
       domain: stream.domain,
     });
 
@@ -92,7 +99,7 @@ function StreamCard({ stream, index, activeTabId, onDownload, onRecord }) {
       streamUrl: stream.url,
       qualityUrl: quality?.url || stream.url,
       resolution: quality?.name || 'live',
-      pageTitle: stream.pageTitle,
+      pageTitle: customTitle,
       domain: stream.domain,
     });
   };
@@ -127,9 +134,14 @@ function StreamCard({ stream, index, activeTabId, onDownload, onRecord }) {
           </div>
 
           {/* Title */}
-          <h3 className="text-[13px] font-semibold text-gray-200 truncate leading-tight">
-            {stream.pageTitle || 'Untitled Stream'}
-          </h3>
+          <input
+            type="text"
+            value={customTitle}
+            onChange={(e) => setCustomTitle(e.target.value)}
+            className="w-full bg-surface-800 border border-white/[0.1] rounded text-[13px] font-semibold text-gray-200 leading-tight focus:outline-none focus:border-cyan-500/50 truncate px-2 py-1 my-1"
+            placeholder="Stream Name"
+            title="Edit stream name"
+          />
 
           {/* Domain */}
           <p className="text-[11px] text-gray-500 truncate mt-0.5">

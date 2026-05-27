@@ -110,7 +110,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return await startDownload(message);
         }
         case MSG.PAUSE_DOWNLOAD: {
-          await sendToOffscreen({ type: MSG.OFFSCREEN_CANCEL, downloadId: message.downloadId, action: 'pause' });
+          await sendToOffscreen({ type: MSG.OFFSCREEN_CANCEL, downloadId: message.downloadId, action: 'pause' }).catch(() => {});
           const dl = activeDownloads.get(message.downloadId);
           if (dl) dl.state = DOWNLOAD_STATE.PAUSED;
           broadcastState();
@@ -125,7 +125,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return { success: true };
         }
         case MSG.CANCEL_DOWNLOAD: {
-          await sendToOffscreen({ type: MSG.OFFSCREEN_CANCEL, downloadId: message.downloadId, action: 'cancel' });
+          await sendToOffscreen({ type: MSG.OFFSCREEN_CANCEL, downloadId: message.downloadId, action: 'cancel' }).catch(() => {});
           activeDownloads.delete(message.downloadId);
           if (activeDownloads.size === 0 && message.tabId) {
             const hasStreams = detectedStreams.has(message.tabId) && detectedStreams.get(message.tabId).size > 0;
@@ -140,7 +140,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return await startRecording(message);
         }
         case MSG.STOP_RECORDING: {
-          await sendToOffscreen({ type: MSG.OFFSCREEN_RECORD_STOP, downloadId: message.downloadId });
+          await sendToOffscreen({ type: MSG.OFFSCREEN_RECORD_STOP, downloadId: message.downloadId }).catch(() => {});
           return { success: true };
         }
         case MSG.CLEAR_COMPLETED: {
