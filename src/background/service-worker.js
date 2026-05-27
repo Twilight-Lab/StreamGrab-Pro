@@ -117,6 +117,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return { success: true };
         }
         case MSG.RESUME_DOWNLOAD: {
+          await ensureOffscreen();
           await sendToOffscreen({ type: MSG.OFFSCREEN_PROCESS, downloadId: message.downloadId, action: 'resume' });
           const dl2 = activeDownloads.get(message.downloadId);
           if (dl2) dl2.state = DOWNLOAD_STATE.DOWNLOADING;
@@ -167,7 +168,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             dl3.eta = message.eta;
             dl3.segmentStates = message.segmentStates;
             dl3.bytesDownloaded = message.bytesDownloaded;
-            if (message.progress % 5 === 0 || message.progress === 100) broadcastState(); // throttle broadcasts
+            if (message.progress % 5 === 0 || message.progress === 100 || Date.now() - (dl3._lastBroadcast || 0) > 500) {
+              dl3._lastBroadcast = Date.now();
+              broadcastState();
+            }
           }
           return { success: true };
         }

@@ -72,15 +72,26 @@ export function updateIconForDownloads() {
     }
   }
 
-  const state = hasActive
-    ? ICON_STATE.DOWNLOADING
-    : hasError
-      ? ICON_STATE.ERROR
-      : ICON_STATE.IDLE;
+  let iconState;
+  if (hasActive) {
+    iconState = ICON_STATE.DOWNLOADING;
+  } else if (hasError) {
+    iconState = ICON_STATE.ERROR;
+  } else {
+    // Check if any tab has detected streams — show DETECTED instead of IDLE
+    let hasDetected = false;
+    for (const tabStreams of detectedStreams.values()) {
+      if (tabStreams.size > 0) {
+        hasDetected = true;
+        break;
+      }
+    }
+    iconState = hasDetected ? ICON_STATE.DETECTED : ICON_STATE.IDLE;
+  }
 
   try {
     const promise = chrome.action.setIcon({
-      path: iconPaths(iconSuffix(state)),
+      path: iconPaths(iconSuffix(iconState)),
     });
     if (promise && promise.catch) promise.catch(() => {});
   } catch (e) {

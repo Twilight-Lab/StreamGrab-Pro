@@ -269,7 +269,7 @@ export function parseMediaPlaylist(text, baseUrl) {
     targetDuration,
     totalDuration,
     mediaSequence,
-    segmentCount: segments.length,
+    segmentCount: segments.filter(s => s.index !== -1).length,
     encryption: currentKey,
   };
 }

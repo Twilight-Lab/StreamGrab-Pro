@@ -136,6 +136,9 @@ export async function deleteDownloadSegments(downloadId, totalSegments) {
     const tx = db.transaction(STORE_SEGMENTS, 'readwrite');
     const store = tx.objectStore(STORE_SEGMENTS);
 
+    // Delete init segment (index -1) if it exists
+    store.delete(`${downloadId}_-1`);
+
     for (let i = 0; i < totalSegments; i++) {
       store.delete(`${downloadId}_${i}`);
     }

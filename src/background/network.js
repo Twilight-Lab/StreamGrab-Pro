@@ -5,11 +5,16 @@ import { updateIcon, updateBadge } from './icon.js';
 import { ICON_STATE } from '../lib/constants.js';
 
 export function isM3U8Url(url) {
+  if (!url || typeof url !== 'string') return false;
+  const lowerUrl = url.toLowerCase();
+  if (lowerUrl.includes('.m3u8')) return true;
+  if (lowerUrl.includes('m3u8') && (lowerUrl.includes('?') || lowerUrl.includes('&'))) return true;
+  
   try {
     const pathname = new URL(url).pathname.toLowerCase();
     return pathname.endsWith('.m3u8');
   } catch {
-    return url.toLowerCase().includes('.m3u8');
+    return false;
   }
 }
 

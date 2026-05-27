@@ -88,7 +88,7 @@ export function createDownloadPool(options) {
     const last = speedSamples[speedSamples.length - 1];
     const timeDiff = (last.timestamp - first.timestamp) / 1000; // seconds
 
-    if (timeDiff === 0) return 0;
+    if (timeDiff < 0.1) return 0; // Need at least 100ms of data for meaningful speed
 
     let totalBytes = 0;
     for (const sample of speedSamples) {

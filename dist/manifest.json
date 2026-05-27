@@ -34,13 +34,14 @@
   "content_scripts": [
     {
       "js": [
-        "assets/detector.js-CgaNV1A_.js"
+        "assets/detector.js-5Muu2tYw.js"
       ],
       "matches": [
         "<all_urls>"
       ],
       "world": "MAIN",
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "all_frames": true
     },
     {
       "js": [
@@ -49,7 +50,8 @@
       "matches": [
         "<all_urls>"
       ],
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
   "web_accessible_resources": [
@@ -60,7 +62,7 @@
       "resources": [
         "public/icons/*.png",
         "ffmpeg/*",
-        "assets/detector.js-CgaNV1A_.js",
+        "assets/detector.js-5Muu2tYw.js",
         "assets/relay.js-ElyC5KUO.js"
       ],
       "use_dynamic_url": false
