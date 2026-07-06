@@ -10,7 +10,7 @@ import ProgressBar from './ProgressBar';
 import ChunkGrid from './ChunkGrid';
 import { DOWNLOAD_STATE } from '../../lib/constants.js';
 
-export default function DownloadCard({ download, onPause, onResume, onCancel, onOpenFile }) {
+export default function DownloadCard({ download, onPause, onResume, onCancel, onStopRecording, onOpenFile }) {
   const [showChunks, setShowChunks] = useState(false);
 
   const {
@@ -33,6 +33,7 @@ export default function DownloadCard({ download, onPause, onResume, onCancel, on
   } = download;
 
   const isActive = state === DOWNLOAD_STATE.DOWNLOADING || state === DOWNLOAD_STATE.RECORDING;
+  const isRecording = state === DOWNLOAD_STATE.RECORDING;
   const isMuxing = state === DOWNLOAD_STATE.MUXING;
   const isPaused = state === DOWNLOAD_STATE.PAUSED;
   const isComplete = state === DOWNLOAD_STATE.COMPLETE;
@@ -70,7 +71,19 @@ export default function DownloadCard({ download, onPause, onResume, onCancel, on
 
         {/* Control buttons */}
         <div className="flex items-center gap-1 shrink-0">
-          {isActive && (
+          {isRecording && onStopRecording && (
+            <button
+              className="btn-ghost p-1.5 text-rose-400 hover:text-rose-300"
+              onClick={() => onStopRecording(id)}
+              title="Stop Recording & Save"
+            >
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="4" y="4" width="16" height="16" rx="2" />
+              </svg>
+            </button>
+          )}
+
+          {isActive && !isRecording && (
             <button
               className="btn-ghost p-1.5"
               onClick={() => onPause(id, tabId)}
@@ -134,6 +147,17 @@ export default function DownloadCard({ download, onPause, onResume, onCancel, on
       {/* Complete bar */}
       {isComplete && (
         <ProgressBar percent={100} size="md" />
+      )}
+
+      {/* Stop Recording button */}
+      {isRecording && onStopRecording && (
+        <button
+          className="w-full mt-2 py-2 rounded-lg font-medium text-sm transition-all duration-300 bg-gradient-to-r from-rose-600 to-rose-500 text-white hover:from-rose-500 hover:to-rose-400 active:scale-[0.97]"
+          style={{ boxShadow: '0 0 20px rgba(251, 113, 133, 0.2)' }}
+          onClick={() => onStopRecording(id)}
+        >
+          ⏹ Stop Recording & Save
+        </button>
       )}
 
       {/* Stats row */}
