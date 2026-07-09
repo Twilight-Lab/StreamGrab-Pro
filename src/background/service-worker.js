@@ -140,6 +140,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           return await startRecording(message);
         }
         case MSG.STOP_RECORDING: {
+          const dl = activeDownloads.get(message.downloadId);
+          if (dl) {
+            dl.state = DOWNLOAD_STATE.MUXING;
+            broadcastState();
+          }
           await sendToOffscreen({ type: MSG.OFFSCREEN_RECORD_STOP, downloadId: message.downloadId }).catch(() => {});
           return { success: true };
         }
@@ -168,6 +173,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             dl3.eta = message.eta;
             dl3.segmentStates = message.segmentStates;
             dl3.bytesDownloaded = message.bytesDownloaded;
+            if (message.downloaded !== undefined) dl3.downloaded = message.downloaded;
+            if (message.total !== undefined) dl3.totalSegments = message.total;
             if (message.progress % 5 === 0 || message.progress === 100 || Date.now() - (dl3._lastBroadcast || 0) > 500) {
               dl3._lastBroadcast = Date.now();
               broadcastState();

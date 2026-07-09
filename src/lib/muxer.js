@@ -7,6 +7,7 @@
  */
 
 import muxjs from 'mux.js';
+import { fixMp4Duration } from './mp4-duration-fix.js';
 
 /**
  * Transmuxes an array of TS segment ArrayBuffers into a single MP4 Blob.
@@ -79,6 +80,9 @@ export async function transmuxSegments(segments, onProgress) {
             outputBuffer.set(seg, offset);
             offset += seg.byteLength;
           }
+
+          // Fix duration metadata for mobile player compatibility
+          fixMp4Duration(outputBuffer);
 
           // Create the final MP4 blob
           const blob = new Blob([outputBuffer], { type: 'video/mp4' });
@@ -223,6 +227,9 @@ export async function transmuxStreaming(getSegment, totalSegments, onProgress) {
           output.set(seg, offset);
           offset += seg.byteLength;
         }
+
+        // Fix duration metadata for mobile player compatibility
+        fixMp4Duration(output);
 
         const blob = new Blob([output], { type: 'video/mp4' });
         console.log(

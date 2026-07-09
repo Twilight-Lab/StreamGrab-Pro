@@ -17,6 +17,7 @@ export default function QueueManager({ downloads }) {
     pauseDownload,
     resumeDownload,
     cancelDownload,
+    stopRecording,
     clearCompleted,
     openFile,
   } = downloads;
@@ -65,6 +66,7 @@ export default function QueueManager({ downloads }) {
               onPause={pauseDownload}
               onResume={resumeDownload}
               onCancel={cancelDownload}
+              onStopRecording={stopRecording}
               onOpenFile={openFile}
             />
           ))}
@@ -81,6 +83,7 @@ export default function QueueManager({ downloads }) {
               onPause={pauseDownload}
               onResume={resumeDownload}
               onCancel={cancelDownload}
+              onStopRecording={stopRecording}
               onOpenFile={openFile}
             />
           ))}
@@ -97,6 +100,7 @@ export default function QueueManager({ downloads }) {
               onPause={pauseDownload}
               onResume={resumeDownload}
               onCancel={cancelDownload}
+              onStopRecording={stopRecording}
               onOpenFile={openFile}
             />
           ))}
@@ -125,6 +129,7 @@ export default function QueueManager({ downloads }) {
               onPause={pauseDownload}
               onResume={resumeDownload}
               onCancel={cancelDownload}
+              onStopRecording={stopRecording}
               onOpenFile={openFile}
             />
           ))}

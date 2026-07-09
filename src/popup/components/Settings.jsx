@@ -146,6 +146,12 @@ export default function Settings({ hook }) {
             onChange={(v) => updateSetting('showVodStreams', v)}
           />
           <ToggleRow
+            label="Show Live Streams"
+            description="Display detected live streams"
+            active={settings.showLiveStreams}
+            onChange={(v) => updateSetting('showLiveStreams', v)}
+          />
+          <ToggleRow
             label="Keep system awake"
             description="Prevent sleep during downloads"
             active={settings.keepAwake}

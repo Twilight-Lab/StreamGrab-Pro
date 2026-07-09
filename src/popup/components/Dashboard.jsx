@@ -21,7 +21,7 @@ export default function Dashboard({ streams, downloads, settings }) {
     );
   }
 
-  const visibleStreams = streamList.filter(s => s.type === 'master' || (s.type === 'media' && settings?.showVodStreams));
+  const visibleStreams = streamList.filter(s => s.type === 'master' || (s.type === 'media' && (s.isLive ? settings?.showLiveStreams !== false : settings?.showVodStreams)));
 
   if (visibleStreams.length === 0) {
     return <EmptyState />;
