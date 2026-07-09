@@ -82,6 +82,7 @@ export const DEFAULT_SETTINGS = {
   keepAwake: true,
   theme: 'dark', // TODO: implement light/dark theme switching in popup
   showVodStreams: false,
+  showLiveStreams: true,
 };
 
 // ─── Filename Template Variables ────────────────────────────────────────────────
